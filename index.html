@@ -1,5 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Narmatha M</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@500;600&family=Space+Grotesk:wght@500;700&display=swap">
+
+<script>
+  (function () {
+    const htmlEl = document.documentElement;
+    const params = new URLSearchParams(window.location.search);
+    const viewParam = params.get("view");
+
+    if (viewParam === "mbl" || params.has("mbl")) {
+      localStorage.setItem("mblMode", "true");
+    }
+
+    function isMobileView() {
+      return (
+        viewParam === "mbl" ||
+        params.has("mbl") ||
+        localStorage.getItem("mblMode") === "true" ||
+        window.innerWidth <= 768 ||
+        /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
+      );
+    }
+
+    function getDeviceOrientation() {
+      if (window.screen && window.screen.orientation && window.screen.orientation.type) {
+        return window.screen.orientation.type.startsWith("landscape") ? "landscape" : "portrait";
+      }
+      if (window.matchMedia) {
+        if (window.matchMedia("(orientation: landscape)").matches) return "landscape";
+        if (window.matchMedia("(orientation: portrait)").matches) return "portrait";
+      }
+      return window.innerWidth >= window.innerHeight ? "landscape" : "portrait";
+    }
+
+    function applyMobileOrientationView() {
+      htmlEl.classList.remove("view-mbl", "mbl-portrait", "mbl-landscape");
+      if (isMobileView()) {
+        const orientation = getDeviceOrientation();
+        htmlEl.classList.add("view-mbl", "mbl-" + orientation);
+      }
+    }
+
+    applyMobileOrientationView();
+
+    window.addEventListener("orientationchange", applyMobileOrientationView, { passive: true });
+    window.addEventListener("resize", applyMobileOrientationView, { passive: true });
+    if (window.screen && window.screen.orientation && window.screen.orientation.addEventListener) {
+      window.screen.orientation.addEventListener("change", applyMobileOrientationView);
+    }
+  })();
+</script>
 
 <style>
 :root {
@@ -651,7 +705,6 @@ nav.scrolled .nav-avatar {
   opacity: 0.7;
 }
 
-/* Contact */
 /* AI Tools Section */
 .ai-tools {
   background: var(--bg-alt);
@@ -842,6 +895,89 @@ footer {
 
 footer span { color: var(--accent); }
 
+/* ================= MBL (MOBILE) ORIENTATION VIEWS ================= */
+html.view-mbl.mbl-portrait .container {
+  padding-inline: var(--space-sm);
+}
+
+html.view-mbl.mbl-portrait .section {
+  padding-block: var(--space-lg);
+}
+
+html.view-mbl.mbl-portrait .nav-links {
+  display: none;
+}
+
+html.view-mbl.mbl-portrait .hero {
+  min-height: 100vh;
+  padding-top: 76px;
+}
+
+html.view-mbl.mbl-portrait .hero-content {
+  grid-template-columns: 1fr;
+  text-align: center;
+  gap: var(--space-md);
+}
+
+html.view-mbl.mbl-portrait .hero-text {
+  margin: 0 auto;
+}
+
+html.view-mbl.mbl-portrait .hero-photo {
+  width: 190px;
+  height: 190px;
+  margin: 0 auto var(--space-sm);
+  order: -1;
+}
+
+html.view-mbl.mbl-portrait .about-content,
+html.view-mbl.mbl-portrait .skills-grid,
+html.view-mbl.mbl-portrait .ai-grid,
+html.view-mbl.mbl-portrait .ai-experience-grid {
+  grid-template-columns: 1fr;
+}
+
+html.view-mbl.mbl-landscape .container {
+  max-width: 1120px;
+  padding-inline: var(--space-md);
+}
+
+html.view-mbl.mbl-landscape .section {
+  padding-block: var(--space-lg);
+}
+
+html.view-mbl.mbl-landscape .hero {
+  min-height: auto;
+  padding-top: 76px;
+  padding-bottom: var(--space-lg);
+}
+
+html.view-mbl.mbl-landscape .hero-content {
+  grid-template-columns: 1.4fr auto;
+  text-align: left;
+  gap: var(--space-md);
+}
+
+html.view-mbl.mbl-landscape .hero-photo {
+  width: 150px;
+  height: 150px;
+  order: 0;
+  margin: 0;
+}
+
+html.view-mbl.mbl-landscape .about-content,
+html.view-mbl.mbl-landscape .ai-experience-grid {
+  grid-template-columns: 1fr 1fr;
+}
+
+html.view-mbl.mbl-landscape .skills-grid {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+html.view-mbl.mbl-landscape .ai-grid {
+  grid-template-columns: repeat(2, 1fr);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .fade-in { opacity: 1; transform: none; transition: none; }
   html { scroll-behavior: auto; }
@@ -849,6 +985,8 @@ footer span { color: var(--accent); }
   .nav-avatar { transition: none; }
 }
 </style>
+</head>
+<body>
 
 <!-- Realistic Ladybug Silhouette - Bottom Left Background -->
 <svg class="bug-bg-topright" viewBox="0 0 120 150">
@@ -1417,3 +1555,5 @@ window.addEventListener('scroll', () => {
   nav.classList.toggle('scrolled', window.scrollY > 50);
 }, { passive: true });
 </script>
+</body>
+</html>
